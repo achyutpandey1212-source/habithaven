@@ -70,10 +70,12 @@ export function FocusTimer() {
   // Calculate progress percentage for SVG circle
   const totalTime = mode === "work" ? workDuration * 60 : mode === "short" ? shortBreak * 60 : longBreak * 60;
   const progress = ((totalTime - timeLeft) / totalTime) * 100;
-  const radius = 120;
+  const radius = 110;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (progress / 100) * circumference;
-
+  
+  // SVG attributes need to be numbers, not inside style object for React sometimes or use specific attrs
+  // But here the error was passing 'r' to style. 'r' is an SVG attribute, not CSS property.
+  
   return (
     <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 flex flex-col items-center relative overflow-hidden h-full justify-between">
       {/* Top Bar */}
@@ -140,12 +142,11 @@ export function FocusTimer() {
           <circle
             cx="128"
             cy="128"
-            r={radius} // Use smaller radius to fit
+            r={radius}
             stroke="currentColor"
             strokeWidth="8"
             fill="transparent"
             className="text-gray-100"
-            style={{ r: "110px" }} // Override radius to fit in 256px box
           />
           <circle
             cx="128"
@@ -154,18 +155,13 @@ export function FocusTimer() {
             stroke="currentColor"
             strokeWidth="8"
             fill="transparent"
-            strokeDasharray={circumference} // Update based on r=110 (approx 691)
-            strokeDashoffset={circumference - (progress / 100) * circumference} // Update calc
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference - (progress / 100) * circumference}
             strokeLinecap="round"
             className={cn(
               "transition-all duration-1000 ease-linear",
               mode === "work" ? "text-primary" : mode === "short" ? "text-green-400" : "text-blue-400"
             )}
-            style={{ 
-              r: "110px",
-              strokeDasharray: 691,
-              strokeDashoffset: 691 - (progress / 100) * 691
-            }}
           />
         </svg>
         

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, Calendar, Settings, User } from "lucide-react";
+import { LayoutDashboard, Calendar, Settings, User, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { StickyNotes } from "./StickyNotes";
 import cloudChar from "@assets/generated_images/a_cute_kawaii_cloud_character.png";
@@ -13,7 +13,7 @@ export function Layout({ children }: LayoutProps) {
 
   const navItems = [
     { icon: LayoutDashboard, label: "Dashboard", href: "/" },
-    { icon: Calendar, label: "History", href: "/history" },
+    { icon: TrendingUp, label: "Growth", href: "/growth" },
     { icon: User, label: "Profile", href: "/profile" },
     { icon: Settings, label: "Settings", href: "/settings" },
   ];

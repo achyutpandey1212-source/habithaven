@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/Dashboard";
-import History from "@/pages/History";
+import Growth from "@/pages/Growth";
 import Profile from "@/pages/Profile";
 import Settings from "@/pages/Settings";
 
@@ -13,7 +13,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
-      <Route path="/history" component={History} />
+      <Route path="/growth" component={Growth} />
       <Route path="/profile" component={Profile} />
       <Route path="/settings" component={Settings} />
       {/* Fallback to 404 */}
