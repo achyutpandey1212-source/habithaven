@@ -1,11 +1,39 @@
+import { useState } from "react";
 import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Edit2, MapPin, Link as LinkIcon, Calendar } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Edit2, MapPin, Link as LinkIcon, Calendar, Camera } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function Profile() {
+  const [profile, setProfile] = useState({
+    name: "Alex Johnson",
+    handle: "@alex_grow",
+    location: "San Francisco, CA",
+    website: "alex.dev",
+    bio: "Passionate about self-improvement and building consistent habits. Currently focusing on coding every day and maintaining a healthy lifestyle. Love kawaii aesthetics! ✨",
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix"
+  });
+
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [tempProfile, setTempProfile] = useState(profile);
+
+  const handleSave = () => {
+    setProfile(tempProfile);
+    setIsEditOpen(false);
+  };
+
+  const handleAvatarChange = () => {
+    // Mock avatar change by randomizing seed
+    const seeds = ["Felix", "Aneka", "Bailey", "Christopher", "Snowball"];
+    const randomSeed = seeds[Math.floor(Math.random() * seeds.length)];
+    setTempProfile({ ...tempProfile, avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${randomSeed}` });
+  };
+
   return (
     <Layout>
       <div className="max-w-4xl mx-auto">
@@ -23,31 +51,108 @@ export default function Profile() {
           <div className="px-8 pb-8 relative">
             <div className="flex flex-col md:flex-row items-start md:items-end gap-6 -mt-16">
               {/* Avatar */}
-              <div className="relative">
+              <div className="relative group">
                 <div className="w-32 h-32 rounded-full border-4 border-white bg-white shadow-md overflow-hidden">
                   <img 
-                    src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" 
+                    src={profile.avatar} 
                     alt="Profile" 
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <Button 
-                  size="icon" 
-                  variant="secondary" 
-                  className="absolute bottom-0 right-0 rounded-full shadow-md h-8 w-8"
-                >
-                  <Edit2 className="w-4 h-4" />
-                </Button>
+                <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
+                  <DialogTrigger asChild>
+                     <Button 
+                      size="icon" 
+                      variant="secondary" 
+                      className="absolute bottom-0 right-0 rounded-full shadow-md h-8 w-8 cursor-pointer"
+                      onClick={() => setTempProfile(profile)}
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[500px] bg-white rounded-3xl">
+                    <DialogHeader>
+                      <DialogTitle>Edit Profile</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid gap-6 py-4">
+                      
+                      {/* Avatar Section in Dialog */}
+                      <div className="flex flex-col items-center gap-4">
+                        <div className="w-24 h-24 rounded-full border-2 border-gray-100 overflow-hidden relative group/avatar cursor-pointer" onClick={handleAvatarChange}>
+                          <img src={tempProfile.avatar} alt="Preview" className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover/avatar:opacity-100 transition-opacity">
+                            <Camera className="text-white w-6 h-6" />
+                          </div>
+                        </div>
+                        <span className="text-xs text-gray-400">Click avatar to randomize (Mock)</span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2">
+                          <Label>Name</Label>
+                          <Input 
+                            value={tempProfile.name} 
+                            onChange={(e) => setTempProfile({...tempProfile, name: e.target.value})} 
+                            className="rounded-xl"
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label>Handle</Label>
+                          <Input 
+                            value={tempProfile.handle} 
+                            onChange={(e) => setTempProfile({...tempProfile, handle: e.target.value})} 
+                            className="rounded-xl"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid gap-2">
+                        <Label>Bio</Label>
+                        <Textarea 
+                          value={tempProfile.bio} 
+                          onChange={(e) => setTempProfile({...tempProfile, bio: e.target.value})} 
+                          className="rounded-xl resize-none"
+                          rows={3}
+                        />
+                      </div>
+
+                       <div className="grid grid-cols-2 gap-4">
+                        <div className="grid gap-2">
+                          <Label>Location</Label>
+                          <Input 
+                            value={tempProfile.location} 
+                            onChange={(e) => setTempProfile({...tempProfile, location: e.target.value})} 
+                            className="rounded-xl"
+                          />
+                        </div>
+                        <div className="grid gap-2">
+                          <Label>Website</Label>
+                          <Input 
+                            value={tempProfile.website} 
+                            onChange={(e) => setTempProfile({...tempProfile, website: e.target.value})} 
+                            className="rounded-xl"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button onClick={handleSave} className="rounded-xl font-bold">Save Changes</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </div>
 
               {/* Info */}
               <div className="flex-1 pt-2">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
-                    <h1 className="text-3xl font-display font-bold text-gray-900">Alex Johnson</h1>
-                    <p className="text-gray-500 font-medium">@alex_grow</p>
+                    <h1 className="text-3xl font-display font-bold text-gray-900">{profile.name}</h1>
+                    <p className="text-gray-500 font-medium">{profile.handle}</p>
                   </div>
-                  <Button className="rounded-full px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-sm">
+                  <Button 
+                    className="rounded-full px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-sm"
+                    onClick={() => setIsEditOpen(true)}
+                  >
                     Edit Profile
                   </Button>
                 </div>
@@ -55,11 +160,11 @@ export default function Profile() {
                 <div className="flex flex-wrap gap-4 mt-4 text-sm text-gray-600">
                   <div className="flex items-center gap-1">
                     <MapPin className="w-4 h-4 text-gray-400" />
-                    <span>San Francisco, CA</span>
+                    <span>{profile.location}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <LinkIcon className="w-4 h-4 text-gray-400" />
-                    <a href="#" className="hover:text-primary hover:underline">alex.dev</a>
+                    <a href="#" className="hover:text-primary hover:underline">{profile.website}</a>
                   </div>
                   <div className="flex items-center gap-1">
                     <Calendar className="w-4 h-4 text-gray-400" />
@@ -73,8 +178,7 @@ export default function Profile() {
             <div className="mt-8 max-w-2xl">
               <h3 className="font-bold text-gray-800 mb-2">About Me</h3>
               <p className="text-gray-600 leading-relaxed">
-                Passionate about self-improvement and building consistent habits. Currently focusing on 
-                coding every day and maintaining a healthy lifestyle. Love kawaii aesthetics! ✨
+                {profile.bio}
               </p>
             </div>
           </div>
