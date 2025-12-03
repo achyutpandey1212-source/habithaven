@@ -3,6 +3,8 @@ import { Layout } from "@/components/Layout";
 import { HabitCard } from "@/components/HabitCard";
 import { SchedulePlanner } from "@/components/SchedulePlanner";
 import { CalendarHeatmap } from "@/components/CalendarHeatmap";
+import { MoodTracker } from "@/components/MoodTracker";
+import { FocusTimer } from "@/components/FocusTimer";
 import { Heart, Code, Dumbbell, Video } from "lucide-react";
 import { motion } from "framer-motion";
 import starChar from "@assets/generated_images/a_cute_kawaii_star_character.png";
@@ -57,6 +59,16 @@ export default function Dashboard() {
 
         {/* Left Column: Habits */}
         <div className="lg:col-span-8 space-y-8">
+          {/* Mood & Focus Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+             <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 }}>
+               <MoodTracker />
+             </motion.div>
+             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
+               <FocusTimer />
+             </motion.div>
+          </div>
+
           <div>
             <h2 className="text-xl font-display font-bold text-gray-800 mb-6 flex items-center gap-2">
               <span className="w-2 h-8 bg-primary rounded-full"></span>

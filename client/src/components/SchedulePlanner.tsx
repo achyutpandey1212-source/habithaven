@@ -1,10 +1,19 @@
 import { useState } from "react";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, Clock, MoreHorizontal, Plus } from "lucide-react";
+import { Calendar as CalendarIcon, MoreHorizontal, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Task {
   id: string;
@@ -22,8 +31,32 @@ export function SchedulePlanner() {
     { id: "4", text: "Team Meeting", time: "02:00 PM", completed: false, category: "work" },
   ]);
 
+  const [newTask, setNewTask] = useState<{ text: string; time: string; category: "work" | "personal" | "health" }>({
+    text: "",
+    time: "09:00 AM",
+    category: "personal"
+  });
+  
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
   const toggleTask = (id: string) => {
     setTasks(tasks.map(t => t.id === id ? { ...t, completed: !t.completed } : t));
+  };
+
+  const addTask = () => {
+    if (!newTask.text) return;
+    
+    const task: Task = {
+      id: Date.now().toString(),
+      text: newTask.text,
+      time: newTask.time,
+      completed: false,
+      category: newTask.category
+    };
+    
+    setTasks([...tasks, task].sort((a, b) => a.time.localeCompare(b.time)));
+    setNewTask({ text: "", time: "09:00 AM", category: "personal" });
+    setIsDialogOpen(false);
   };
 
   const categories = {
@@ -84,13 +117,73 @@ export function SchedulePlanner() {
               </div>
             ))}
             
-            <Button 
-              variant="outline" 
-              className="w-full rounded-2xl border-dashed border-2 h-12 text-gray-400 hover:text-primary hover:border-primary hover:bg-primary/5 mt-2"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add New Task
-            </Button>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  className="w-full rounded-2xl border-dashed border-2 h-12 text-gray-400 hover:text-primary hover:border-primary hover:bg-primary/5 mt-2"
+                  data-testid="button-add-task"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add New Task
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px] bg-white rounded-3xl">
+                <DialogHeader>
+                  <DialogTitle>Add New Task</DialogTitle>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid gap-2">
+                    <label htmlFor="task" className="text-sm font-medium text-gray-500">Task Name</label>
+                    <Input
+                      id="task"
+                      value={newTask.text}
+                      onChange={(e) => setNewTask({ ...newTask, text: e.target.value })}
+                      placeholder="e.g., Read for 30 mins"
+                      className="rounded-xl"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="grid gap-2">
+                      <label className="text-sm font-medium text-gray-500">Time</label>
+                      <Select 
+                        value={newTask.time} 
+                        onValueChange={(val) => setNewTask({ ...newTask, time: val })}
+                      >
+                        <SelectTrigger className="rounded-xl">
+                          <SelectValue placeholder="Select time" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
+                             ["AM", "PM"].map((p) => {
+                               const t = `${h.toString().padStart(2, '0')}:00 ${p}`;
+                               return <SelectItem key={t} value={t}>{t}</SelectItem>
+                             })
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="grid gap-2">
+                      <label className="text-sm font-medium text-gray-500">Category</label>
+                      <Select 
+                         value={newTask.category}
+                         onValueChange={(val: any) => setNewTask({ ...newTask, category: val })}
+                      >
+                        <SelectTrigger className="rounded-xl">
+                          <SelectValue placeholder="Select category" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="work">Work</SelectItem>
+                          <SelectItem value="personal">Personal</SelectItem>
+                          <SelectItem value="health">Health</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+                <Button onClick={addTask} className="w-full rounded-xl font-bold">Add Task</Button>
+              </DialogContent>
+            </Dialog>
           </div>
         </ScrollArea>
       </div>
