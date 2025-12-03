@@ -4,10 +4,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { 
   Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer,
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line, ReferenceLine
 } from "recharts";
 import { motion } from "framer-motion";
-import { Brain, Activity, Zap, Trophy } from "lucide-react";
+import { Brain, Activity, Zap, Trophy, TrendingUp, Award, Target } from "lucide-react";
 
 const wheelOfLifeData = [
   { subject: 'Health', A: 120, fullMark: 150 },
@@ -18,15 +18,21 @@ const wheelOfLifeData = [
   { subject: 'Learning', A: 65, fullMark: 150 },
 ];
 
-const compoundEffectData = [
-  { name: 'Week 1', score: 20 },
-  { name: 'Week 2', score: 35 },
-  { name: 'Week 3', score: 45 },
-  { name: 'Week 4', score: 60 },
-  { name: 'Week 5', score: 75 },
-  { name: 'Week 6', score: 95 },
-  { name: 'Week 7', score: 110 },
-  { name: 'Week 8', score: 135 },
+// The 1% Rule Data: 1.01^x vs 0.99^x
+const exponentialData = Array.from({ length: 30 }, (_, i) => {
+  const day = i + 1;
+  return {
+    day: `Day ${day}`,
+    improvement: Math.pow(1.01, day).toFixed(2),
+    decline: Math.pow(0.99, day).toFixed(2),
+    baseline: 1
+  };
+});
+
+const identityShiftData = [
+  { stage: "Amateur", progress: 100 },
+  { stage: "Consistent", progress: 65 },
+  { stage: "Professional", progress: 0 },
 ];
 
 export default function History() {
@@ -87,18 +93,136 @@ export default function History() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Radar Chart: Wheel of Life */}
+          
+          {/* The 1% Rule Chart */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.4 }}
+            className="lg:col-span-2"
           >
             <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden h-full">
               <CardHeader>
-                <CardTitle className="font-display text-xl">The Wheel of Balance</CardTitle>
-                <CardDescription>Visualizing your energy distribution across key life areas.</CardDescription>
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-indigo-100 rounded-lg text-indigo-600">
+                     <TrendingUp className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="font-display text-xl">The 1% Rule</CardTitle>
+                    <CardDescription>Why consistency matters: 1% better vs 1% worse every day.</CardDescription>
+                  </div>
+                </div>
               </CardHeader>
-              <CardContent className="h-[400px] flex items-center justify-center">
+              <CardContent className="h-[350px]">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={exponentialData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="colorImprovement" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0}/>
+                      </linearGradient>
+                      <linearGradient id="colorDecline" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af', fontSize: 10 }} interval={4} />
+                    <YAxis hide domain={[0.5, 1.5]} />
+                    <Tooltip 
+                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                    />
+                    <ReferenceLine y={1} stroke="#9ca3af" strokeDasharray="3 3" />
+                    <Area 
+                      type="monotone" 
+                      dataKey="improvement" 
+                      name="1% Better"
+                      stroke="#22c55e" 
+                      strokeWidth={3} 
+                      fill="url(#colorImprovement)" 
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="decline" 
+                      name="1% Worse"
+                      stroke="#ef4444" 
+                      strokeWidth={3} 
+                      fill="url(#colorDecline)" 
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Identity Shift Progress */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.5 }}
+          >
+            <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden h-full">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                   <div className="p-2 bg-orange-100 rounded-lg text-orange-600">
+                     <Target className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="font-display text-xl">Identity Shifting</CardTitle>
+                    <CardDescription>You are becoming what you do repeatedly.</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-8">
+                {identityShiftData.map((item, index) => (
+                  <div key={index} className="relative">
+                    <div className="flex justify-between mb-2">
+                      <span className="font-bold text-gray-700">{item.stage}</span>
+                      <span className="text-xs font-bold bg-gray-100 px-2 py-1 rounded text-gray-500">
+                        {item.progress === 100 ? "Completed" : item.progress + "%"}
+                      </span>
+                    </div>
+                    <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
+                      <motion.div 
+                        initial={{ width: 0 }}
+                        animate={{ width: `${item.progress}%` }}
+                        transition={{ duration: 1, delay: 0.5 + index * 0.2 }}
+                        className={`h-full rounded-full ${
+                          index === 0 ? "bg-green-400" : 
+                          index === 1 ? "bg-blue-400" : "bg-gray-300"
+                        }`}
+                      />
+                    </div>
+                    {index === 1 && (
+                      <p className="text-xs text-blue-500 mt-2 font-medium">
+                        * Current Stage: You are consistently showing up!
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Radar Chart: Wheel of Life */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.6 }}
+          >
+            <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden h-full">
+              <CardHeader>
+                 <div className="flex items-center gap-2">
+                   <div className="p-2 bg-purple-100 rounded-lg text-purple-600">
+                     <Award className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <CardTitle className="font-display text-xl">The Wheel of Balance</CardTitle>
+                    <CardDescription>Visualizing your energy distribution.</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="h-[300px] flex items-center justify-center">
                 <ResponsiveContainer width="100%" height="100%">
                   <RadarChart cx="50%" cy="50%" outerRadius="80%" data={wheelOfLifeData}>
                     <PolarGrid stroke="#e5e7eb" />
@@ -116,49 +240,6 @@ export default function History() {
                       contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                     />
                   </RadarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* Area Chart: Compound Effect */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            <Card className="border-none shadow-sm bg-white rounded-3xl overflow-hidden h-full">
-              <CardHeader>
-                <CardTitle className="font-display text-xl">The Compound Effect</CardTitle>
-                <CardDescription>How small daily actions are stacking up over time.</CardDescription>
-              </CardHeader>
-              <CardContent className="h-[400px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart
-                    data={compoundEffectData}
-                    margin={{ top: 10, right: 30, left: 0, bottom: 0 }}
-                  >
-                    <defs>
-                      <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#98FB98" stopOpacity={0.8}/>
-                        <stop offset="95%" stopColor="#98FB98" stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                    <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#9ca3af' }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fill: '#9ca3af' }} />
-                    <Tooltip 
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="score" 
-                      stroke="#22c55e" 
-                      strokeWidth={3}
-                      fillOpacity={1} 
-                      fill="url(#colorScore)" 
-                    />
-                  </AreaChart>
                 </ResponsiveContainer>
               </CardContent>
             </Card>
